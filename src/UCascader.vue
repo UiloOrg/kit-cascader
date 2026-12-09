@@ -512,6 +512,7 @@ import { UDrawerActions, UDrawerMobile, useMobileDrawer } from '@uilo/kit-drawer
 import { UPopover } from '@uilo/kit-popover';
 import { mergeSubEvents, mergeSubProps } from '@uilo/kit-sub-components';
 import { UTag } from '@uilo/kit-tag';
+import { px } from '@uilo/kit-unit';
 import { useId } from '@uilo/kit-use-id';
 import { computed, nextTick, ref, useSlots, watch } from 'vue';
 
@@ -740,10 +741,8 @@ const sheetItems = computed<CascaderNavItem[]>(
 );
 const panelWidth = computed(() => {
   const count = Math.max(columns.value.length, 1);
-  const width = query.value.trim()
-    ? 'calc(392 * var(--uilo-unit))'
-    : `calc(${count} * 184 * var(--uilo-unit) + 34 * var(--uilo-unit) + ${Math.max(count - 1, 0)} * var(--uilo-unit))`;
-  return `min(${width}, calc(960 * var(--uilo-unit)))`;
+  const width = query.value.trim() ? px(392) : px(count * 184 + 34 + Math.max(count - 1, 0));
+  return `min(${width}, ${px(960)})`;
 });
 
 const drillTo = (index: number): void => {
