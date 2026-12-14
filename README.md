@@ -13,10 +13,10 @@ English | [简体中文](https://github.com/UiloOrg/kit-cascader/blob/main/READM
 
 Select one or more options level by level with highlighted search paths, hover or click expansion, tag collapse, lazy loading, custom fields, path separator, loading state, keyboard support, and mobile level tabs.
 
-- Category：Form
-- Since：0.1.0
-- Repository：[UiloOrg/kit-cascader](https://github.com/UiloOrg/kit-cascader)
-- Documentation：[uilo.dev/components/cascader](https://uilo.dev/components/cascader)
+- Category: Form
+- Since: 0.1.0
+- Repository: [UiloOrg/kit-cascader](https://github.com/UiloOrg/kit-cascader)
+- Documentation: [uiloorg.github.io/kit/components/cascader](https://uiloorg.github.io/kit/components/cascader)
 
 ## Install
 
