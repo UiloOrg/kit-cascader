@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { captureStep } from '@uilo/test-utils/playwright';
 
 test.use({
@@ -7,12 +7,21 @@ test.use({
   hasTouch: true,
 });
 
-const prepare = async (page: Page): Promise<void> => {
+const openTrigger = async (trigger: Locator): Promise<void> => {
+  const box = await trigger.boundingBox();
+  await trigger.click({ position: { x: 4, y: Math.max(4, (box?.height ?? 32) / 2) } });
+};
+
+const prepare = async (page: Page, demo = 'multiple'): Promise<void> => {
   await page.addInitScript(() => {
-    document.documentElement.setAttribute('data-uilo-touch', '');
+    const apply = (): void => {
+      document.documentElement?.setAttribute('data-uilo-touch', '');
+    };
+    apply();
+    document.addEventListener('DOMContentLoaded', apply);
   });
-  await page.goto('/?demo=multiple');
-  await page.locator('#multiple-cascader').waitFor();
+  await page.goto(`/?demo=${demo}`);
+  await page.locator('.u-cascader').first().waitFor();
 };
 
 test('移动端 · 底部面板、触屏尺寸与焦点返回', async ({ page }, testInfo) => {
@@ -20,7 +29,7 @@ test('移动端 · 底部面板、触屏尺寸与焦点返回', async ({ page },
   const trigger = page.locator('#multiple-cascader');
   await captureStep(page, testInfo, '01-entry', { selector: '#multiple-cascader' });
 
-  await trigger.click();
+  await openTrigger(trigger);
   const drawer = page.locator('.u-drawer');
   await expect(drawer).toBeVisible();
   const closeGeometry = await page.evaluate(() =>
@@ -87,13 +96,13 @@ test('移动端 · 底部面板、触屏尺寸与焦点返回', async ({ page },
     kind: 'after',
   });
 
-  await trigger.click();
+  await openTrigger(trigger);
   await expect(drawer).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();
   await expect(trigger).toBeFocused();
 
-  await trigger.click();
+  await openTrigger(trigger);
   await expect(drawer).toBeVisible();
   const search = page.locator('.u-drawer .u-cascader__search');
   await search.fill('玄武');
@@ -110,7 +119,7 @@ test('移动端 · 底部面板、触屏尺寸与焦点返回', async ({ page },
 test('移动端 · 父项路径可见并逐级返回', async ({ page }, testInfo) => {
   await prepare(page);
   const trigger = page.locator('#multiple-cascader');
-  await trigger.click();
+  await openTrigger(trigger);
   const drawer = page.locator('.u-drawer');
   await expect(drawer).toBeVisible();
 
@@ -148,4 +157,88 @@ test('移动端 · 父项路径可见并逐级返回', async ({ page }, testInfo
   await expect(drawer.locator('.u-cascader__drill-path')).toContainText('宁波');
   await expect(drawer.getByRole('treeitem', { name: '海曙区' })).toBeVisible();
   await captureStep(page, testInfo, '06-drill', { selector: '.u-drawer', kind: 'focus' });
+});
+
+test('移动端覆盖 · 多选草稿标签、搜索选中、清空与取消', async ({ page }, testInfo) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await prepare(page);
+  const trigger = page.locator('#multiple-cascader');
+  await openTrigger(trigger);
+  const drawer = page.locator('.u-drawer');
+  await expect(drawer).toBeVisible();
+  await expect(drawer.locator('.u-cascader__sheet-tags .u-tag')).toHaveCount(2);
+  await drawer.locator('.u-cascader__sheet-tags .u-tag__close').first().click();
+  await expect(drawer.locator('.u-cascader__sheet-tags .u-tag')).toHaveCount(1);
+
+  const search = drawer.locator('.u-cascader__search');
+  await search.fill('玄武');
+  const result = drawer.locator('.u-cascader__result');
+  await expect(result).toHaveCount(1);
+  await result.click();
+  await expect(drawer.locator('.u-cascader__sheet-tags .u-tag')).toHaveCount(2);
+  await expect(drawer.locator('.u-cascader__sheet-tags')).toContainText('玄武区');
+
+  await trigger.locator('.u-cascader__clear').dispatchEvent('click');
+  await expect(drawer.locator('.u-cascader__sheet-tags .u-tag')).toHaveCount(0);
+  await drawer.locator('[data-uilo-drawer-action="cancel"]').click();
+  await expect(drawer).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(trigger.locator('.u-tag')).toHaveCount(2);
+  await expect(trigger).toContainText('西湖区');
+
+  await openTrigger(trigger);
+  await expect(drawer).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await openTrigger(trigger);
+  await expect(drawer).toBeVisible();
+  const tabs = drawer.locator('.u-cascader__tabs [role="tab"]');
+  await expect(tabs).toHaveCount(3);
+  await tabs.first().click();
+  await expect(tabs).toHaveCount(1);
+  await expect(tabs.first()).toContainText('选择地区');
+  await expect(drawer.getByRole('treeitem', { name: '浙江' })).toBeVisible();
+  await drawer.locator('.u-cascader__search').fill('玄武');
+  await drawer.locator('.u-cascader__result').click();
+  await drawer.locator('[data-uilo-drawer-action="confirm"]').click();
+  await expect(drawer).toBeHidden();
+  await expect(trigger.locator('.u-tag')).toHaveCount(3);
+  await expect(trigger).toContainText('玄武区');
+  await captureStep(page, testInfo, '07-draft-drill', {
+    selector: '#multiple-cascader',
+    kind: 'after',
+  });
+
+  expect(errors).toEqual([]);
+});
+
+test('移动端覆盖 · 折叠标签抽屉展开收起', async ({ page }, testInfo) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await prepare(page, 'collapseTags');
+  const trigger = page.locator('#collapse-tags-cascader');
+  await expect(trigger.locator('.u-tag:not(.u-cascader__collapsed)')).toHaveCount(1);
+  await expect(trigger.locator('.u-cascader__collapsed')).toHaveText('+2');
+  await openTrigger(trigger);
+  const drawer = page.locator('.u-drawer');
+  await expect(drawer).toBeVisible();
+  const sheetTags = drawer.locator('.u-cascader__sheet-tags');
+  await expect(sheetTags.locator('.u-tag:not(.u-cascader__collapsed)')).toHaveCount(1);
+  const collapsed = sheetTags.locator('.u-cascader__collapsed');
+  await expect(collapsed).toHaveText('+2');
+  await collapsed.click();
+  await expect(sheetTags.locator('.u-tag:not(.u-cascader__collapsed)')).toHaveCount(3);
+  await expect(collapsed).toHaveText('收起');
+  await collapsed.click();
+  await expect(sheetTags.locator('.u-tag:not(.u-cascader__collapsed)')).toHaveCount(1);
+  await expect(collapsed).toHaveText('+2');
+  await captureStep(page, testInfo, '08-sheet-collapse', {
+    selector: '.u-drawer',
+    kind: 'focus',
+  });
+
+  expect(errors).toEqual([]);
 });

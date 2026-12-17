@@ -17,6 +17,8 @@ import SizesDemo from '../../examples/SizesDemo.vue';
 import SlotsDemo from '../../examples/SlotsDemo.vue';
 import StatesDemo from '../../examples/StatesDemo.vue';
 
+import CoverageDemo from './CoverageDemo.vue';
+
 const demos = {
   basic: BasicDemo,
   sizes: SizesDemo,
@@ -32,6 +34,7 @@ const demos = {
   states: StatesDemo,
   slots: SlotsDemo,
   events: EventsDemo,
+  coverage: CoverageDemo,
 };
 
 const key = new URLSearchParams(window.location.search).get('demo') ?? 'basic';
