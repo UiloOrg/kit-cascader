@@ -3,7 +3,8 @@ import { mount } from '@vue/test-utils';
 import { h, nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { UCascader, type CascaderOption } from '../src';
+import { UCascader as UCascaderFromIndex, type CascaderOption } from '../src';
+import UCascader from '../src/UCascader.vue';
 import {
   applyCascaderCheckedStrategy,
   collectCascaderDescendantValues,
@@ -144,12 +145,17 @@ describe('cascader helpers', () => {
       'haishu',
     ]);
     expect(applyCascaderCheckedStrategy(['xihu'], zhejiang, 'parent')).toEqual(['zhejiang']);
+    expect(applyCascaderCheckedStrategy(['zhejiang'], xihu, 'parent')).toEqual(['zhejiang']);
     expect(applyCascaderCheckedStrategy(['zhejiang'], xihu, 'child')).toEqual(['xihu']);
     expect(applyCascaderCheckedStrategy(['xihu'], zhejiang, 'all')).toEqual(['xihu', 'zhejiang']);
   });
 });
 
 describe('UCascader', () => {
+  it('入口导出与组件文件默认导出一致', () => {
+    expect(UCascaderFromIndex).toBe(UCascader);
+  });
+
   it('单选逐级展开并在叶子选中后回填关闭', async () => {
     const wrapper = mount(UCascader, {
       props: { options, placeholder: '请选择地区' },
@@ -673,6 +679,84 @@ describe('UCascader', () => {
     root.blur();
     await nextTick();
     expect(wrapper.emitted('blur')).toBeTruthy();
+    wrapper.unmount();
+  });
+
+  it('clearable 显示清除按钮并清空单选值', async () => {
+    const wrapper = mount(UCascader, {
+      props: { options, modelValue: 'xihu', clearable: true },
+      attachTo: document.body,
+    });
+    const clear = wrapper.find('.u-cascader__clear');
+    expect(clear.exists()).toBe(true);
+    await click(clear.element);
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['']);
+    expect(wrapper.emitted('change')?.at(-1)).toEqual(['']);
+    wrapper.unmount();
+  });
+
+  it('搜索结果中已选项展示勾选标记', async () => {
+    const wrapper = mount(UCascader, {
+      props: { options, searchable: true, modelValue: 'xihu' },
+      attachTo: document.body,
+    });
+    await click(wrapper.find('.u-cascader').element);
+    const search = document.querySelector<HTMLInputElement>('.u-cascader__search');
+    search!.value = '西湖';
+    search!.dispatchEvent(new Event('input'));
+    await nextTick();
+    await nextTick();
+    const check = document.querySelector('.u-cascader__result .u-cascader__check');
+    expect(check?.textContent).toBe('✓');
+    wrapper.unmount();
+  });
+
+  it('移动端抽屉搜索框可渲染并输入', async () => {
+    document.documentElement.setAttribute('data-uilo-touch', '');
+    const wrapper = mount(UCascader, {
+      props: { options, searchable: true, modelValue: 'xihu' },
+      attachTo: document.body,
+    });
+    await click(wrapper.find('.u-cascader').element);
+    await vi.waitFor(() => expect(document.querySelector('.u-drawer')).not.toBeNull());
+    const search = document.querySelector<HTMLInputElement>('.u-drawer .u-cascader__search');
+    expect(search).not.toBeNull();
+    search!.value = '西湖';
+    search!.dispatchEvent(new Event('input'));
+    await nextTick();
+    await nextTick();
+    expect(document.querySelector('.u-drawer .u-cascader__result')?.textContent).toContain(
+      '西湖区',
+    );
+    const check = document.querySelector('.u-drawer .u-cascader__result .u-cascader__check');
+    expect(check?.textContent).toBe('✓');
+    wrapper.unmount();
+  });
+
+  it('移动端加载态展示抽屉骨架', async () => {
+    document.documentElement.setAttribute('data-uilo-touch', '');
+    const wrapper = mount(UCascader, {
+      props: { options, loading: true },
+      attachTo: document.body,
+    });
+    await click(wrapper.find('.u-cascader').element);
+    await vi.waitFor(() => expect(document.querySelector('.u-drawer')).not.toBeNull());
+    expect(document.querySelector('.u-drawer .u-cascader__skeleton--sheet')).not.toBeNull();
+    expect(document.querySelectorAll('.u-drawer .u-cascader__skeleton-row')).toHaveLength(6);
+    wrapper.unmount();
+  });
+
+  it('移动端空数据展示抽屉空态', async () => {
+    document.documentElement.setAttribute('data-uilo-touch', '');
+    const wrapper = mount(UCascader, {
+      props: { options: [] },
+      attachTo: document.body,
+    });
+    await click(wrapper.find('.u-cascader').element);
+    await vi.waitFor(() => expect(document.querySelector('.u-drawer')).not.toBeNull());
+    expect(document.querySelector('.u-drawer .u-cascader__empty')?.textContent).toContain(
+      '暂无数据',
+    );
     wrapper.unmount();
   });
 });
