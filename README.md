@@ -9,8 +9,6 @@
 
 English | [简体中文](https://github.com/UiloOrg/kit-cascader/blob/main/README.zh-CN.md)
 
-> Auto-generated. Edit TSDoc in the component `<script>` block, copy in `src/i18n/*.json`, or `uilo` in `package.json`, then run `pnpm docs:gen`.
-
 Select one or more options level by level with highlighted search paths, hover or click expansion, tag collapse, lazy loading, custom fields, path separator, loading state, keyboard support, and mobile level tabs.
 
 - Category: Form
