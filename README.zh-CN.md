@@ -12,7 +12,6 @@
 按层级逐级选择单个或多个选项，支持搜索路径高亮、悬停/点击展开、标签折叠、懒加载、自定义字段、路径分隔、加载态、键盘操作与移动端层级 tabs 下钻。
 
 - 分类：表单
-- 起始版本：0.1.0
 - 仓库：[UiloOrg/kit-cascader](https://github.com/UiloOrg/kit-cascader)
 - 文档：[uiloorg.github.io/kit/zh-CN/components/cascader](https://uiloorg.github.io/kit/zh-CN/components/cascader)
 
