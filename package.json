@@ -1,7 +1,7 @@
 {
   "name": "@uilo/kit-cascader",
   "version": "1.0.0",
-  "description": "Uilo base-vue UCascader 级联选择器组件",
+  "description": "UCascader cascader component for Uilo base-vue",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
