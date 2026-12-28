@@ -1144,35 +1144,3 @@ Internal tag configuration; tags are repeated instances, so only props and event
 | --------- | ------------------------- | ------- | ----------- |
 | `props?`  | `Partial<TagProps>`       | `—`     | Tag props.  |
 | `events?` | `EventHandlers<TagEmits>` | `—`     | Tag events. |
-
-#### `EventHandlers`
-
-```ts
-{
-  [K in keyof E]?: (...args: E[K] extends unknown[] ? E[K] : never) => void;
-}
-```
-
-#### `OverlayTarget`
-
-Overlay target: element, selector, or null for the default overlay container.
-
-```ts
-HTMLElement | string | null | undefined;
-```
-
-#### `Placement`
-
-Legacy side type kept for compatibility.
-
-```ts
-AnchorSide;
-```
-
-#### `AnchorSide`
-
-Side of the floating layer relative to its trigger.
-
-```ts
-'top' | 'bottom' | 'left' | 'right';
-```
