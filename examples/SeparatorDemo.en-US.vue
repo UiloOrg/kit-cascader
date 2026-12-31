@@ -18,7 +18,9 @@ const options: CascaderOption[] = [
   {
     value: 'jiangsu',
     label: 'Jiangsu',
-    children: [{ value: 'nanjing', label: 'Nanjing', children: [{ value: 'xuanwu', label: 'Xuanwu' }] }],
+    children: [
+      { value: 'nanjing', label: 'Nanjing', children: [{ value: 'xuanwu', label: 'Xuanwu' }] },
+    ],
   },
 ];
 
